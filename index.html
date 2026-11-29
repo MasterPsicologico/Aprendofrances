@@ -1660,7 +1660,7 @@ certs();renderModules();
  if(practicePanel)practice.appendChild(practicePanel);
  if(routePanel)route.appendChild(routePanel);
  if(memoryPanel)memory.appendChild(memoryPanel);
- const pimsleurPanel=byId('pimsleurModule');if(pimsleurPanel)pimsleur.appendChild(pimsleurPanel);
+ const pimsleurPanel=byId('pimsleurModule');if(pimsleurPanel){pimsleurPanel.hidden=false;pimsleurPanel.removeAttribute('hidden');pimsleur.appendChild(pimsleurPanel);}
  [alphabet,classes,lab,practice,progress,tracking,route,memory,pimsleur].forEach(v=>main.appendChild(v));
  const picker=byId('modulePicker');
  const sectionPicker=byId('sectionPicker');
