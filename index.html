@@ -114,6 +114,23 @@ main.wrap{max-width:1120px;padding-top:14px}
 @keyframes sectionIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:640px){#appNavigation{padding:14px 18px}#appNavigation .nav-selects{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end}#appNavigation .nav-top{margin-bottom:11px}}
 @media(max-width:480px){header{padding:22px 16px 25px}main.wrap{padding:12px 12px 30px}#appNavigation{margin-bottom:13px;padding:11px;border-radius:16px}#appNavigation .nav-current{display:none}#appClasses .controls{display:grid;grid-template-columns:1fr 1fr;align-items:center}#appClasses .controls label{font-size:12px}#appClasses .controls button{width:100%;padding:10px 8px}#appClasses .controls input{width:100%;max-width:none;margin:0}#appClasses .controls select{width:100%}}
+
+/* Pimsleur-inspired active listening practice */
+#appPimsleur .pim-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
+#appPimsleur .pim-stats>div{background:#f0f5ff;border:1px solid #dce6f7;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+#appPimsleur .pim-stats strong{font-size:25px;color:#2457c5}#appPimsleur .pim-stats span{font-size:12px;color:#65738b}
+#appPimsleur .pim-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#appPimsleur .pim-duration{font-size:13px;font-weight:700;color:#65738b}#appPimsleur .pim-duration select{margin-left:6px}
+#appPimsleur .pim-counter{font-size:12px;font-weight:800;color:#65738b}
+#appPimsleur .pim-prompt{font-size:clamp(23px,5vw,31px);line-height:1.3;margin:20px 0;text-align:center}
+#appPimsleur .pim-countdown{text-align:center;font-weight:750;color:#13795b;margin:15px 0;min-height:24px}
+#appPimsleur .pim-answer{padding:16px;margin-top:14px;background:#f0f8f4;border:1px solid #cce9d9;border-radius:14px}
+#appPimsleur .pim-french{font-size:clamp(25px,6vw,34px);font-weight:850;color:#13795b;line-height:1.25}
+#appPimsleur .pim-ratings{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:16px}#appPimsleur .pim-ratings p{width:100%;font-weight:750;margin:0 0 2px}
+#appPimsleur .pim-bank-summary{font-size:14px;color:#65738b;line-height:1.6}
+#appPimsleur .pim-review-note{padding:12px;background:#f7f9fd;border-radius:12px;color:#52627c;font-size:13px;line-height:1.5}
+@media(max-width:480px){#appPimsleur .pim-stats>div{padding:9px}#appPimsleur .pim-stats strong{font-size:22px}#appPimsleur .pim-ratings button{flex:1;min-width:90px;padding:10px 7px}}
+
 </style>
 </head>
 <body>
@@ -383,6 +400,32 @@ main.wrap{max-width:1120px;padding-top:14px}
  </div>
 </section>
 
+
+<section class="panel" id="pimsleurModule" aria-label="Práctica auditiva de francés" hidden>
+ <section class="panel" style="background:linear-gradient(135deg,#10244a,#2858bd);color:white;border:0">
+  <div style="font-size:12px;font-weight:800;letter-spacing:.12em;opacity:.85">ENTRENAMIENTO AUDITIVO PROGRESIVO</div>
+  <h2 style="font-size:clamp(25px,5vw,34px);margin:8px 0">🎧 Escucha. Anticipa. Habla.</h2>
+  <p style="line-height:1.6;margin:0;opacity:.94">Primero escucha la pregunta en español. Intenta decir la respuesta en francés antes de verla. Las expresiones vuelven a aparecer en intervalos cada vez mayores y se mezclan con material nuevo.</p>
+ </section>
+ <div class="pim-stats"><div><strong id="pimLearned">0</strong><span>expresiones practicadas</span></div><div><strong id="pimDue">0</strong><span>repasos pendientes</span></div><div><strong id="pimStreak">0</strong><span>aciertos de hoy</span></div></div>
+ <section class="panel">
+  <div class="pim-row"><div><h3 style="margin:0">Tu sesión de hoy</h3><p class="module-description" id="pimSessionInfo">Comienza con expresiones esenciales y aumenta gradualmente.</p></div><label class="pim-duration">Duración <select id="pimDuration"><option value="5">5 minutos</option><option value="8" selected>8 minutos</option><option value="12">12 minutos</option></select></label></div>
+  <div class="practice-track"><div id="pimBar" style="height:100%;width:0;background:#16866b"></div></div>
+  <div id="pimWelcome" class="exercise-card"><div class="exercise-kind">MÉTODO DE RECUERDO GRADUAL</div><h3>Vas a aprender a responder, no solamente a reconocer palabras.</h3><p>Habrá pausas para pensar y hablar. No necesitas escribir: intenta responder en voz alta.</p><button id="pimStart" type="button">▶ Comenzar sesión</button></div>
+  <div id="pimCard" class="exercise-card" hidden>
+   <div class="pim-row"><span class="exercise-kind" id="pimKind">NUEVA EXPRESIÓN</span><span id="pimCounter" class="pim-counter"></span></div>
+   <p id="pimContext" class="module-description"></p>
+   <h3 id="pimPrompt" class="pim-prompt">¿Cómo se dice…?</h3>
+   <div class="pim-countdown" id="pimCountdown">Piensa tu respuesta y dilo en voz alta.</div>
+   <button id="pimReveal" type="button" class="secondary">Mostrar respuesta</button>
+   <div id="pimAnswer" class="pim-answer" hidden><div id="pimFrench" class="pim-french"></div><p id="pimSpanish" class="module-description"></p><button id="pimSpeak" type="button">🔊 Escuchar francés</button></div>
+   <div id="pimRatings" class="pim-ratings" hidden><p>¿Cómo te fue al recordarla?</p><button type="button" data-pim-rating="again" class="stop">No la recordé</button><button type="button" data-pim-rating="hard" class="secondary">Me costó</button><button type="button" data-pim-rating="good">La recordé</button></div>
+  </div>
+  <div id="pimFinish" class="exercise-card" hidden><div class="exercise-kind">SESIÓN COMPLETADA</div><h3>¡Buen trabajo! Tu memoria sigue entrenándose.</h3><p id="pimFinishText"></p><button id="pimAgain" type="button">Iniciar otra sesión</button></div>
+ </section>
+ <section class="panel"><h3>Cómo avanza tu memoria</h3><p class="module-description">Un elemento que cuesta recordar vuelve pronto. Si lo recuerdas, el intervalo crece: 5 segundos, 25 segundos, 2 minutos, 10 minutos, 1 hora, 5 horas, 1 día, 5 días y 25 días. Los tiempos son una guía de práctica inspirada en el recuerdo por intervalos; el sistema también ajusta el repaso según tu respuesta.</p><div id="pimNextReview" class="pim-review-note">Tus repasos aparecerán aquí.</div></section>
+ <section class="panel"><h3>Banco de expresiones</h3><p class="module-description">El contenido empieza con frases frecuentes y se amplía por niveles y situaciones. Las frases se introducen en contexto y se combinan progresivamente.</p><div id="pimBankSummary" class="pim-bank-summary"></div></section>
+</section>
 </main>
 <script>
 const letters = [
@@ -1585,9 +1628,10 @@ certs();renderModules();
  const practice=makeView('appPractice','Práctica interactiva','Ejercicios del módulo seleccionado.');
  const route=makeView('appRoute','Ruta A1–C2','Explora libremente todos los niveles y sus módulos.');
  const memory=makeView('appMemory','Memoria inteligente','Tarjetas y repasos espaciados.');
+ const pimsleur=makeView('appPimsleur','Práctica Pimsleur','Escucha, anticipa, responde y repasa en intervalos crecientes.');
  const nav=document.createElement('section');nav.id='appNavigation';nav.innerHTML=
   '<div class="nav-top"><span class="nav-brand">🇫🇷 Tu espacio de francés</span><span class="nav-current" id="navCurrent">Abecedario · Inicio</span></div>'+
-  '<div class="nav-selects"><div><label for="sectionPicker">¿Qué quieres estudiar?</label><select id="sectionPicker" aria-label="Seleccionar sección"><option value="alphabet">🔤 Abecedario</option><option value="classes">📚 Clases A1</option><option value="lab">🎓 Laboratorio de práctica</option><option value="practice">✍️ Práctica interactiva</option><option value="progress">📈 Mi progreso</option><option value="tracking">🗓️ Seguimiento e historial</option><option value="route">🏆 Ruta completa A1–C2</option><option value="memory">🧠 Memoria inteligente</option></select></div>'+
+  '<div class="nav-selects"><div><label for="sectionPicker">¿Qué quieres estudiar?</label><select id="sectionPicker" aria-label="Seleccionar sección"><option value="alphabet">🔤 Abecedario</option><option value="classes">📚 Clases A1</option><option value="pimsleur">🎧 Método de escucha y respuesta</option><option value="lab">🎓 Laboratorio de práctica</option><option value="practice">✍️ Práctica interactiva</option><option value="progress">📈 Mi progreso</option><option value="tracking">🗓️ Seguimiento e historial</option><option value="route">🏆 Ruta completa A1–C2</option><option value="memory">🧠 Memoria inteligente</option></select></div>'+
   '<div class="nav-sub" id="classPickerWrap"><label for="modulePicker">Elige una clase</label></div></div>';
  const children=[...main.children];
  const pickerPanel=children.find(x=>x.querySelector&&x.querySelector('#modulePicker'));
@@ -1616,12 +1660,13 @@ certs();renderModules();
  if(practicePanel)practice.appendChild(practicePanel);
  if(routePanel)route.appendChild(routePanel);
  if(memoryPanel)memory.appendChild(memoryPanel);
- [alphabet,classes,lab,practice,progress,tracking,route,memory].forEach(v=>main.appendChild(v));
+ const pimsleurPanel=byId('pimsleurModule');if(pimsleurPanel)pimsleur.appendChild(pimsleurPanel);
+ [alphabet,classes,lab,practice,progress,tracking,route,memory,pimsleur].forEach(v=>main.appendChild(v));
  const picker=byId('modulePicker');
  const sectionPicker=byId('sectionPicker');
  const classWrap=byId('classPickerWrap');
- const views={alphabet,classes,lab,practice,progress,tracking,route,memory};
- const labels={alphabet:'Abecedario · Inicio',classes:'Clases · Contenido A1',lab:'Laboratorio · Herramientas',practice:'Práctica · Ejercicios',progress:'Mi progreso · Resultados',tracking:'Seguimiento · Repasos e historial',route:'Ruta completa · A1 a C2',memory:'Memoria inteligente · Tarjetas y repasos'};
+ const views={alphabet,classes,lab,practice,progress,tracking,route,memory,pimsleur};
+ const labels={alphabet:'Abecedario · Inicio',classes:'Clases · Contenido A1',lab:'Laboratorio · Herramientas',practice:'Práctica · Ejercicios',progress:'Mi progreso · Resultados',tracking:'Seguimiento · Repasos e historial',route:'Ruta completa · A1 a C2',memory:'Memoria inteligente · Tarjetas y repasos',pimsleur:'Método auditivo · Respuesta activa'};
  function showSection(key){
   if(!views[key])key='alphabet';
   Object.entries(views).forEach(([k,v])=>{v.hidden=k!==key});
