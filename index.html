@@ -1807,5 +1807,150 @@ load();paint();
  window.applyAprendoFrenchInterface=apply;
 })();
 </script>
+
+<script>
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ if(!$('pimsleurModule')||!$('pimStart'))return;
+ const KEY='aprendofrances_pimsleur_v1';
+ const intervals=[5,25,125,625,3600,18000,86400,432000,2160000];
+ const bank=[
+  ['bonjour','Bonjour.','Buenos días.','Saludar por la mañana o durante el día.','A1'],
+  ['bonsoir','Bonsoir.','Buenas tardes / noches.','Saludar al llegar por la tarde o noche.','A1'],
+  ['salut','Salut !','¡Hola!','Saludo informal entre personas conocidas.','A1'],
+  ['au-revoir','Au revoir.','Adiós.','Despedirse de manera habitual.','A1'],
+  ['merci','Merci beaucoup.','Muchas gracias.','Agradecer con cortesía.','A1'],
+  ['sil-vous-plait','S’il vous plaît.','Por favor.','Pedir algo de manera formal o cortés.','A1'],
+  ['excusez-moi','Excusez-moi.','Disculpe.','Llamar la atención o pedir permiso.','A1'],
+  ['comment-ca-va','Comment ça va ?','¿Cómo estás?','Preguntar cómo se encuentra alguien.','A1'],
+  ['ca-va','Ça va bien.','Estoy bien.','Responder a un saludo.','A1'],
+  ['je-mappelle','Je m’appelle Oscar.','Me llamo Oscar.','Decir tu nombre.','A1'],
+  ['et-vous','Et vous ?','¿Y usted?','Devolver una pregunta formal.','A1'],
+  ['je-suis','Je suis débutant.','Soy principiante.','Presentar tu nivel.','A1'],
+  ['je-parle','Je parle espagnol.','Hablo español.','Decir qué idioma hablas.','A1'],
+  ['je-ne-comprends','Je ne comprends pas.','No entiendo.','Pedir que te expliquen de otra manera.','A1'],
+  ['repetez','Répétez, s’il vous plaît.','Repita, por favor.','Pedir que repitan una frase.','A1'],
+  ['plus-lentement','Plus lentement, s’il vous plaît.','Más despacio, por favor.','Pedir un ritmo de habla más lento.','A1'],
+  ['ou-est','Où est la gare ?','¿Dónde está la estación?','Preguntar por un lugar.','A1'],
+  ['je-veux','Je voudrais un café.','Quisiera un café.','Pedir algo con cortesía.','A1'],
+  ['combien','Combien ça coûte ?','¿Cuánto cuesta?','Preguntar un precio.','A1'],
+  ['je-cherche','Je cherche un hôtel.','Busco un hotel.','Explicar qué estás buscando.','A1'],
+  ['jai-besoin','J’ai besoin d’aide.','Necesito ayuda.','Pedir ayuda.','A1'],
+  ['jai-faim','J’ai faim.','Tengo hambre.','Expresar una necesidad.','A1'],
+  ['jai-soif','J’ai soif.','Tengo sed.','Expresar una necesidad.','A1'],
+  ['je-suis-fatigue','Je suis fatigué.','Estoy cansado.','Describir cómo te sientes.','A1'],
+  ['il-est-ici','C’est ici.','Es aquí.','Indicar un lugar.','A1'],
+  ['ce-nest-pas','Ce n’est pas loin.','No está lejos.','Hablar de distancias.','A1'],
+  ['a-droite','À droite.','A la derecha.','Dar o comprender indicaciones.','A1'],
+  ['a-gauche','À gauche.','A la izquierda.','Dar o comprender indicaciones.','A1'],
+  ['tout-droit','Tout droit.','Todo recto.','Dar o comprender indicaciones.','A1'],
+  ['aujourdhui','Aujourd’hui, je travaille.','Hoy trabajo.','Hablar de actividades del día.','A1'],
+  ['demain','À demain !','¡Hasta mañana!','Despedirse hasta el día siguiente.','A1'],
+  ['je-viens','Je viens de Colombie.','Vengo de Colombia.','Decir de dónde vienes.','A1'],
+  ['jhabite','J’habite en Colombie.','Vivo en Colombia.','Decir dónde vives.','A1'],
+  ['quel-heure','Quelle heure est-il ?','¿Qué hora es?','Preguntar la hora.','A1'],
+  ['je-peux','Je peux entrer ?','¿Puedo entrar?','Pedir permiso.','A1'],
+  ['je-sais','Je ne sais pas.','No lo sé.','Expresar que no sabes algo.','A1'],
+  ['daccord','D’accord.','De acuerdo.','Aceptar una propuesta.','A1'],
+  ['peut-etre','Peut-être.','Tal vez.','Expresar posibilidad.','A1'],
+  ['parce-que','Parce que je suis occupé.','Porque estoy ocupado.','Dar una razón sencilla.','A2'],
+  ['hier','Hier, j’ai travaillé.','Ayer trabajé.','Hablar de una actividad pasada.','A2'],
+  ['demain-je-vais','Demain, je vais étudier.','Mañana voy a estudiar.','Hablar de un plan próximo.','A2'],
+  ['jaime','J’aime apprendre le français.','Me gusta aprender francés.','Expresar gustos.','A2'],
+  ['je-prefere','Je préfère le thé.','Prefiero el té.','Comparar preferencias.','A2'],
+  ['pouvez-vous','Pouvez-vous m’aider ?','¿Puede ayudarme?','Pedir ayuda formalmente.','A2'],
+  ['jai-reserve','J’ai réservé une chambre.','He reservado una habitación.','Hablar de una reserva.','A2'],
+  ['je-voudrais-savoir','Je voudrais savoir où se trouve l’arrêt.','Quisiera saber dónde está la parada.','Combinar cortesía y una pregunta indirecta.','A2'],
+  ['parlez-vous','Parlez-vous plus lentement ?','¿Puede hablar más despacio?','Pedir un ritmo más lento.','A2'],
+  ['je-nai-pas','Je n’ai pas le temps.','No tengo tiempo.','Explicar una limitación.','A2'],
+  ['quand-est-ce','Quand est-ce que vous partez ?','¿Cuándo se va usted?','Preguntar por un horario.','A2'],
+  ['je-pense','Je pense que c’est une bonne idée.','Pienso que es una buena idea.','Dar una opinión sencilla.','A2'],
+  ['si-jai','Si j’ai le temps, je viendrai.','Si tengo tiempo, iré.','Expresar una condición sencilla.','A2'],
+  ['depuis','J’habite ici depuis deux ans.','Vivo aquí desde hace dos años.','Hablar de duración.','A2'],
+  ['pourriez-vous','Pourriez-vous répéter ?','¿Podría repetir?','Pedir algo de forma más formal.','A2']
+ ].map((x,i)=>({id:x[0],fr:x[1],es:x[2],context:x[3],level:x[4],order:i}));
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
+ let data=read();if(!data.cards)data={cards:{},today:'',correctToday:0};
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$('pimSessionInfo').textContent='No se pudo guardar el progreso en este dispositivo. Comprueba el espacio disponible del navegador.'}};
+ const today=()=>new Date().toLocaleDateString('en-CA');
+ function stats(){
+  const values=Object.values(data.cards||{}),learned=values.filter(x=>x.seen).length,now=Date.now(),due=values.filter(x=>x.seen&&Number(x.due||0)<=now).length;
+  if(data.today!==today()){data.today=today();data.correctToday=0;save()}
+  $('pimLearned').textContent=learned;$('pimDue').textContent=due;$('pimStreak').textContent=data.correctToday||0;
+  const next=values.filter(x=>x.seen&&x.due>now).sort((a,b)=>a.due-b.due)[0];
+  $('pimNextReview').textContent=next?'Próximo repaso programado: '+new Date(next.due).toLocaleString()+' · '+(bank.find(x=>x.id===next.id)?.fr||'Expresión guardada'):'Cuando termines una expresión, aquí aparecerá su próximo repaso.';
+  $('pimBankSummary').textContent=bank.length+' expresiones originales disponibles: '+bank.filter(x=>x.level==='A1').length+' de nivel inicial y '+bank.filter(x=>x.level==='A2').length+' de nivel básico superior. El orden se adapta a lo que ya has practicado.';
+ }
+ let newQueue=[],dueQueue=[],current=null,shown=0,newShown=0,maxNew=8,deadline=0,answerOpen=false,anticipationTimer=null,waitTimer=null,sessionActive=false;
+ function stopTimers(){if(anticipationTimer)clearTimeout(anticipationTimer);if(waitTimer)clearInterval(waitTimer);anticipationTimer=null;waitTimer=null}
+ function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+ function speak(text,lang,rate){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate||0.82;const voices=window.speechSynthesis.getVoices();const v=voices.find(x=>x.lang.toLowerCase().startsWith(lang.toLowerCase().slice(0,2)));if(v)u.voice=v;window.speechSynthesis.speak(u)}
+ function start(){
+  stopTimers();if('speechSynthesis'in window)window.speechSynthesis.cancel();
+  const mins=Number($('pimDuration').value)||8;maxNew=mins===5?6:mins===12?14:10;deadline=Date.now()+mins*60*1000;shown=0;newShown=0;sessionActive=true;dueQueue=[];
+  const now=Date.now(),due=bank.filter(x=>data.cards[x.id]?.seen&&Number(data.cards[x.id].due||0)<=now).sort((a,b)=>(data.cards[a.id].due||0)-(data.cards[b.id].due||0));
+  const fresh=bank.filter(x=>!data.cards[x.id]?.seen).sort((a,b)=>a.order-b.order);
+  dueQueue=due.slice(0,Math.min(4,maxNew)).map(x=>({item:x,dueAt:now,review:true}));
+  newQueue=fresh.slice(0,Math.max(0,maxNew-dueQueue.length));
+  if(!newQueue.length&&!dueQueue.length){newQueue=shuffle(bank).slice(0,maxNew)}
+  $('pimWelcome').hidden=true;$('pimFinish').hidden=true;$('pimCard').hidden=false;
+  $('pimSessionInfo').textContent='Sesión de '+mins+' minutos. Escucha, anticipa y responde en voz alta antes de revelar.';
+  next();
+ }
+ function next(){
+  stopTimers();
+  if(!sessionActive)return;
+  if(Date.now()>=deadline||shown>=maxNew*2){finish();return}
+  const now=Date.now();let dueIndex=dueQueue.findIndex(x=>x.dueAt<=now);
+  if(dueIndex>=0){current=dueQueue.splice(dueIndex,1)[0].item}
+  else if(newQueue.length){current=newQueue.shift();newShown++}
+  else if(dueQueue.length){
+   const wait=Math.max(0,dueQueue[0].dueAt-now);
+   $('pimPrompt').textContent='Tómate un momento para descansar.';
+   $('pimContext').textContent='El siguiente repaso aparecerá en unos segundos. Mientras tanto, intenta recordar las expresiones anteriores.';
+   $('pimCountdown').textContent='Próximo recuerdo en '+Math.ceil(wait/1000)+' s';$('pimReveal').hidden=true;$('pimAnswer').hidden=true;$('pimRatings').hidden=true;
+   waitTimer=setInterval(()=>{const left=Math.max(0,dueQueue[0].dueAt-Date.now());$('pimCountdown').textContent='Próximo recuerdo en '+Math.ceil(left/1000)+' s';if(left<=0){stopTimers();next()}},250);return;
+  }else{finish();return}
+  shown++;answerOpen=false;$('pimAnswer').hidden=true;$('pimRatings').hidden=true;$('pimReveal').hidden=false;$('pimReveal').disabled=true;
+  const state=data.cards[current.id],isReview=!!(state&&state.seen);
+  $('pimKind').textContent=isReview?'RECUERDO ESPACIADO · '+current.level:'NUEVA EXPRESIÓN · '+current.level;
+  $('pimCounter').textContent='Práctica '+shown+' · '+newShown+'/'+maxNew+' nuevas';
+  $('pimContext').textContent=current.context;
+  $('pimPrompt').textContent='¿Cómo dices «'+current.es.replace(/[.!?]$/,'')+'» en francés?';
+  $('pimCountdown').textContent='Escucha la pregunta y prepara tu respuesta…';
+  $('pimBar').style.width=Math.min(100,Math.round(newShown/maxNew*100))+'%';
+  speak(current.es,'es-ES',0.88);
+  anticipationTimer=setTimeout(()=>{$('pimCountdown').textContent='¡Ahora! Di la frase en francés antes de mostrarla.';$('pimReveal').disabled=false},5000);
+ }
+ function reveal(){
+  if(!current||$('pimReveal').disabled)return;answerOpen=true;$('pimAnswer').hidden=false;$('pimRatings').hidden=false;$('pimReveal').hidden=true;
+  $('pimFrench').textContent=current.fr;$('pimSpanish').textContent=current.es+' · '+current.context;
+  speak(current.fr,'fr-FR',0.78);
+ }
+ function rate(kind){
+  if(!current||!answerOpen)return;
+  const now=Date.now(),old=data.cards[current.id]||{step:0,seen:false,correct:0,wrong:0};
+  let step=Number(old.step)||0,seconds;
+  if(kind==='again'){step=0;seconds=intervals[0];old.wrong=(old.wrong||0)+1}
+  else if(kind==='hard'){seconds=intervals[Math.min(step,2)];old.wrong=(old.wrong||0)+1}
+  else{seconds=intervals[Math.min(step,intervals.length-1)];step=Math.min(step+1,intervals.length-1);old.correct=(old.correct||0)+1;data.correctToday=(data.correctToday||0)+1}
+  old.id=current.id;old.seen=true;old.step=step;old.due=now+seconds*1000;old.last=now;data.cards[current.id]=old;
+  if(seconds<=600&&deadline>now+seconds*1000)dueQueue.push({item:current,dueAt:old.due,review:true});
+  save();stats();$('pimRatings').hidden=true;$('pimAnswer').hidden=true;$('pimCountdown').textContent=kind==='again'?'La volveremos a practicar muy pronto.':kind==='hard'?'La repetiremos pronto para reforzarla.':'¡Bien! La siguiente repetición tendrá un intervalo mayor.';
+  current=null;setTimeout(next,650);
+ }
+ function finish(){
+  stopTimers();sessionActive=false;$('pimCard').hidden=true;$('pimFinish').hidden=false;$('pimBar').style.width='100%';
+  $('pimFinishText').textContent='Has practicado '+shown+' veces, con '+newShown+' expresiones nuevas. Tus respuestas y próximos repasos quedaron guardados en este dispositivo. Vuelve más tarde para recuperar las expresiones que venzan.';
+  stats();
+ }
+ $('pimStart').addEventListener('click',start);$('pimAgain').addEventListener('click',start);$('pimReveal').addEventListener('click',reveal);$('pimSpeak').addEventListener('click',()=>{if(current)speak(current.fr,'fr-FR',0.78)});
+ $('pimRatings').addEventListener('click',e=>{const b=e.target.closest('[data-pim-rating]');if(b)rate(b.dataset.pimRating)});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&'speechSynthesis'in window)window.speechSynthesis.cancel()});
+ stats();
+})();
+</script>
+
 </body>
 </html>
